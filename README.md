@@ -171,12 +171,11 @@ Use responsibly. The author is not liable for any misuse.
 
 **Vishwas Kamboj** — [@DarkExploiter](https://github.com/vishux777)
 
-- 🏆 Top 1% on HackerOne (`@darkexploiter`)
+- 🏆 Top 1% on Tryhackme (`@darkexploiter`)
 - 🎓 B.Tech CSE @ Lovely Professional University
 - 🔐 CompTIA Security+ (SY0-701) Certified
 - 🐛 Independent Security Researcher & Bug Bounty Hunter
 
-[![HackerOne](https://img.shields.io/badge/HackerOne-@darkexploiter-red?style=flat-square&logo=hackerone)](https://hackerone.com/darkexploiter)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Vishwas%20Kamboj-blue?style=flat-square&logo=linkedin)](https://linkedin.com/in/vishwas-kamboj-aa5435290)
 [![GitHub](https://img.shields.io/badge/GitHub-vishux777-black?style=flat-square&logo=github)](https://github.com/vishux777)
 
