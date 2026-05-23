@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>UMS Auto Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #060608;
+      --surface: #0d0d12;
+      --border: #1a1a2e;
+      --accent: #ff6b00;
+      --accent2: #ff9500;
+      --green: #00ff88;
+      --red: #ff4444;
+      --blue: #4488ff;
+      --text: #e8e8f0;
+      --muted: #5a5a7a;
+      --input-bg: #0a0a10;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      width: 620px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      position: relative;
+    }
+    body::before {
+      content:'';
+      position:fixed; inset:0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,107,0,0.012) 2px, rgba(255,107,0,0.012) 4px);
+      pointer-events:none; z-index:100;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, #0d0d12, #12000a);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px 10px;
+      position: relative;
+    }
+    .header::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .header-top { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+    .logo-circle {
+      width:36px; height:36px; border-radius:50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Share Tech Mono',monospace; font-size:12px; font-weight:bold; color:#000;
+      flex-shrink:0; box-shadow:0 0 12px rgba(255,107,0,0.4);
+    }
+    .title-block h1 { font-size:18px; font-weight:700; letter-spacing:2px; text-transform:uppercase; line-height:1; }
+    .title-block span { font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--accent); letter-spacing:1px; }
+    .status-bar {
+      display:flex; align-items:center; gap:6px; margin-top:6px;
+      padding:3px 8px;
+      background:rgba(0,255,136,0.05); border:1px solid rgba(0,255,136,0.1); border-radius:4px;
+    }
+    .status-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 4px var(--green);} 50%{opacity:0.4;box-shadow:none;} }
+    .status-text { font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--green); letter-spacing:1px; }
+
+    /* 3-COLUMN GRID */
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr 1px 1fr;
+      gap: 0;
+      padding: 0;
+    }
+    .col-divider {
+      background: linear-gradient(180deg, transparent, var(--border), transparent);
+      margin: 14px 0;
+    }
+    .col { padding: 16px 16px 14px; }
+    .col-title {
+      font-family:'Share Tech Mono',monospace;
+      font-size:9px; letter-spacing:2px;
+      color: var(--accent); text-transform:uppercase;
+      margin-bottom:12px;
+      padding-bottom:6px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:5px;
+    }
+    .col-title::before {
+      content:''; width:3px; height:10px; background:var(--accent);
+      border-radius:2px; display:inline-block;
+    }
+
+    /* INPUTS */
+    .field-group { margin-bottom:10px; }
+    label {
+      display:block; font-size:9px; font-weight:600;
+      letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:4px;
+    }
+    .input-wrap { position:relative; }
+    .input-wrap input[type="text"],
+    .input-wrap input[type="password"] {
+      width:100%; background:var(--input-bg);
+      border:1px solid var(--border); border-radius:6px;
+      padding:8px 10px 8px 28px;
+      color:var(--text); font-family:'Share Tech Mono',monospace;
+      font-size:11px; letter-spacing:1px; outline:none;
+      transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-wrap input:focus {
+      border-color:var(--accent);
+      box-shadow:0 0 0 2px rgba(255,107,0,0.12);
+    }
+    .input-wrap input::placeholder { color:var(--muted); letter-spacing:0; }
+    .input-icon {
+      position:absolute; left:9px; top:50%; transform:translateY(-50%);
+      font-size:11px; color:var(--muted); pointer-events:none;
+    }
+    .toggle-pw {
+      position:absolute; right:8px; top:50%; transform:translateY(-50%);
+      background:none; border:none; color:var(--muted); cursor:pointer; font-size:10px;
+      transition:color 0.2s; padding:2px;
+    }
+    .toggle-pw:hover { color:var(--accent); }
+
+    /* TOGGLES */
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+    .toggle-label { font-size:11px; font-weight:600; color:var(--muted); letter-spacing:0.5px; }
+    .toggle { position:relative; width:32px; height:17px; }
+    .toggle input { display:none; }
+    .slider {
+      position:absolute; inset:0; background:var(--border); border-radius:17px;
+      cursor:pointer; transition:background 0.2s;
+    }
+    .slider::before {
+      content:''; position:absolute;
+      width:11px; height:11px; background:var(--muted); border-radius:50%;
+      top:3px; left:3px; transition:transform 0.2s, background 0.2s;
+    }
+    .toggle input:checked + .slider { background:rgba(255,107,0,0.2); border:1px solid var(--accent); }
+    .toggle input:checked + .slider::before { transform:translateX(15px); background:var(--accent); box-shadow:0 0 5px var(--accent); }
+
+    /* SHORTCUT */
+    .shortcut-display {
+      background:var(--input-bg); border:1px solid var(--border); border-radius:6px;
+      padding:8px 10px; margin-bottom:8px;
+      font-family:'Share Tech Mono',monospace; font-size:12px;
+      color:var(--accent); letter-spacing:2px; text-align:center;
+    }
+    .shortcut-hint {
+      font-family:'Share Tech Mono',monospace; font-size:9px;
+      color:var(--muted); text-align:center; line-height:1.5; margin-bottom:8px;
+    }
+    .key-badge {
+      display:inline-block; background:rgba(255,107,0,0.1);
+      border:1px solid rgba(255,107,0,0.3); border-radius:3px;
+      padding:1px 5px; font-family:'Share Tech Mono',monospace;
+      font-size:9px; color:var(--accent); margin:1px;
+    }
+    .btn-shortcut-change {
+      width:100%; padding:7px; background:transparent;
+      border:1px solid var(--border); border-radius:6px;
+      color:var(--muted); font-family:'Rajdhani',sans-serif;
+      font-size:11px; font-weight:600; letter-spacing:2px;
+      text-transform:uppercase; cursor:pointer; transition:all 0.2s;
+    }
+    .btn-shortcut-change:hover { border-color:var(--accent); color:var(--accent); }
+
+    /* ENCRYPTION BADGE */
+    .enc-badge {
+      display:flex; align-items:center; gap:5px;
+      padding:5px 8px; margin-bottom:10px;
+      background:rgba(0,255,136,0.05); border:1px solid rgba(0,255,136,0.15); border-radius:5px;
+    }
+    .enc-badge-dot { width:5px; height:5px; border-radius:50%; background:var(--green); flex-shrink:0; }
+    .enc-badge-text { font-family:'Share Tech Mono',monospace; font-size:8px; color:var(--green); letter-spacing:0.5px; }
+
+    /* SAVE BUTTON */
+    .btn-save {
+      width:100%; padding:10px;
+      background:linear-gradient(135deg, var(--accent), var(--accent2));
+      border:none; border-radius:7px; color:#000;
+      font-family:'Rajdhani',sans-serif; font-size:12px; font-weight:700;
+      letter-spacing:3px; text-transform:uppercase; cursor:pointer;
+      position:relative; overflow:hidden; transition:opacity 0.2s, transform 0.1s;
+    }
+    .btn-save:hover { opacity:0.9; }
+    .btn-save:active { transform:scale(0.98); }
+    .btn-save::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent); }
+
+    /* TOAST */
+    .toast {
+      display:none; align-items:center; gap:5px; margin-top:8px;
+      padding:6px 8px; border-radius:5px;
+      font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:0.5px;
+    }
+    .toast.show { display:flex; }
+    .toast.success { background:rgba(0,255,136,0.07); border:1px solid rgba(0,255,136,0.2); color:var(--green); }
+    .toast.error   { background:rgba(255,68,68,0.07); border:1px solid rgba(255,68,68,0.2); color:var(--red); }
+
+    /* FOOTER */
+    .footer {
+      padding:8px 18px 12px; text-align:center;
+      border-top:1px solid var(--border); position:relative;
+    }
+    .footer::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:1px;
+      background:linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .footer-text { font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--muted); letter-spacing:1px; }
+    .footer-text span { color:var(--accent); font-weight:bold; }
+
+    .corner-deco { position:absolute; width:8px; height:8px; border-color:var(--accent); border-style:solid; opacity:0.3; }
+    .corner-deco.tl { top:3px; left:3px; border-width:1px 0 0 1px; }
+    .corner-deco.tr { top:3px; right:3px; border-width:1px 1px 0 0; }
+    .corner-deco.bl { bottom:3px; left:3px; border-width:0 0 1px 1px; }
+    .corner-deco.br { bottom:3px; right:3px; border-width:0 1px 1px 0; }
+
+    /* recording state */
+    .recording .shortcut-display {
+      border-color:var(--accent);
+      box-shadow:0 0 0 2px rgba(255,107,0,0.2);
+      animation:blink-border 0.8s infinite;
+      color:var(--accent2);
+    }
+    @keyframes blink-border {
+      0%,100%{ box-shadow:0 0 0 2px rgba(255,107,0,0.2); }
+      50%{ box-shadow:0 0 0 3px rgba(255,107,0,0.4); }
+    }
+  </style>
+</head>
+<body>
+  <div class="corner-deco tl"></div>
+  <div class="corner-deco tr"></div>
+  <div class="corner-deco bl"></div>
+  <div class="corner-deco br"></div>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="logo-circle">DE</div>
+      <div class="title-block">
+        <h1>UMS Auto Login</h1>
+        <span>AUTO-AUTH SYSTEM v2.0 // AES-256-GCM ENCRYPTED</span>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text">EXTENSION ACTIVE // LPU UMS PORTAL</span>
+    </div>
+  </div>
+
+  <!-- 3 COLUMNS -->
+  <div class="columns">
+
+    <!-- COL 1: CREDENTIALS -->
+    <div class="col">
+      <div class="col-title">Credentials</div>
+
+      <div class="enc-badge">
+        <div class="enc-badge-dot"></div>
+        <span class="enc-badge-text">AES-256-GCM ENCRYPTED</span>
+      </div>
+
+      <div class="field-group">
+        <label>Registration No</label>
+        <div class="input-wrap">
+          <span class="input-icon">▸</span>
+          <input type="text" id="regNo" placeholder="12345678" autocomplete="off" spellcheck="false"/>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="password" placeholder="Your password" autocomplete="off"/>
+          <button class="toggle-pw" id="togglePw">👁</button>
+        </div>
+      </div>
+
+      <button class="btn-save" id="saveBtn">SAVE</button>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <!-- COL 2: OPTIONS -->
+    <div class="col">
+      <div class="col-title">Options</div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Auto Fill</span>
+        <label class="toggle"><input type="checkbox" id="autoFill" checked/><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">Auto Submit</span>
+        <label class="toggle"><input type="checkbox" id="autoSubmit" checked/><span class="slider"></span></label>
+      </div>
+
+      <div style="margin-top:14px; padding:8px; background:rgba(255,107,0,0.04); border:1px solid rgba(255,107,0,0.1); border-radius:5px;">
+        <div style="font-family:'Share Tech Mono',monospace; font-size:8px; color:var(--accent); letter-spacing:1px; margin-bottom:5px;">HOW IT WORKS</div>
+        <div style="font-family:'Share Tech Mono',monospace; font-size:8px; color:var(--muted); line-height:1.7;">
+          1. Reg no fills → site reloads<br/>
+          2. Password auto-fills<br/>
+          3. Turnstile verifies (~5s)<br/>
+          4. Login clicks ✓
+        </div>
+      </div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <!-- COL 3: SHORTCUT -->
+    <div class="col">
+      <div class="col-title">Shortcut</div>
+
+      <div class="shortcut-display" id="shortcutDisplay">Alt + U</div>
+      <div class="shortcut-hint" id="shortcutHint">
+        Press shortcut anywhere to<br/>open UMS &amp; auto-login
+      </div>
+
+      <button class="btn-shortcut-change" id="recordBtn">▶ SET NEW SHORTCUT</button>
+
+      <div style="margin-top:10px; font-family:'Share Tech Mono',monospace; font-size:8px; color:var(--muted); line-height:1.7;">
+        ALLOWED KEYS:<br/>
+        <span class="key-badge">Ctrl</span>+<span class="key-badge">Shift</span>+<span class="key-badge">Key</span><br/>
+        <span class="key-badge">Alt</span>+<span class="key-badge">Key</span><br/>
+        <span class="key-badge">Ctrl</span>+<span class="key-badge">Key</span>
+      </div>
+
+      <div id="recordingMsg" style="display:none; margin-top:8px; font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--accent2); text-align:center; animation:pulse 1s infinite;">
+        ⌨ PRESS YOUR COMBO...
+      </div>
+
+      <div id="chromeShortcutNote" style="margin-top:8px; font-family:'Share Tech Mono',monospace; font-size:8px; color:var(--muted); line-height:1.5; display:none;">
+        ⚠ To change Chrome's built-in shortcut go to:<br/>
+        <span style="color:var(--accent);">chrome://extensions/shortcuts</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">MADE BY <span>@DARKEXPLOITER</span></div>
+  </div>
+
+  <script src="crypto.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "UMS Auto Login",
+  "version": "2.0",
+  "description": "Auto login to LPU UMS portal. Made by DarkExploiter.",
+  "permissions": ["storage", "activeTab", "scripting", "tabs"],
+  "host_permissions": ["https://ums.lpu.in/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://ums.lpu.in/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "trigger-ums-login": {
+      "suggested_key": {
+        "default": "Alt+U"
+      },
+      "description": "Open UMS and trigger auto login"
+    }
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "48": "icons/icon48.png"
+  }
+}
